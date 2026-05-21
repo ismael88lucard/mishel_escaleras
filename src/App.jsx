@@ -97,41 +97,31 @@ const PROJECTS = [
 ];
 
 /* ==========================================================================
-   VARIACIONES CINEMÁTICAS REPETIBLES (ENTRAN Y SALEN AL SUBIR/BAJAR SCROLL)
-   ========================================================================== */
-/* ==========================================================================
-   VARIACIONES DE SCROLL MÁS AGRESIVAS Y NOTORIAS (SUBIR Y BAJAR)
+   VARIACIONES DE ENTRADA EXTREMAS (CORREGIDAS SIN LAYOUT THRASHING)
    ========================================================================== */
 const getScrollVariant = (index) => {
   const mod = index % 4;
-  
-  // Usamos una configuración de resorte (spring) con más fuerza (stiffness) 
-  // para que el rebote y el movimiento se noten al instante al mover el scroll
-  const springConfig = { type: 'spring', stiffness: 65, damping: 12, mass: 1.2 };
+  const springConfig = { type: 'spring', stiffness: 60, damping: 14, mass: 1.1 };
 
   if (mod === 0) {
-    // 1. Entrada lateral dramática con rotación e inclinación pronunciada
     return {
-      hidden: { opacity: 0, x: -200, rotate: -15, scale: 0.75, y: 50 },
+      hidden: { opacity: 0, x: -180, rotate: -12, scale: 0.8, y: 40 },
       visible: { opacity: 1, x: 0, rotate: 0, scale: 1, y: 0, transition: springConfig }
     };
   } else if (mod === 1) {
-    // 2. Entrada derecha simétrica pronunciada
     return {
-      hidden: { opacity: 0, x: 200, rotate: 15, scale: 0.75, y: 50 },
+      hidden: { opacity: 0, x: 180, rotate: 12, scale: 0.8, y: 40 },
       visible: { opacity: 1, x: 0, rotate: 0, scale: 1, y: 0, transition: springConfig }
     };
   } else if (mod === 2) {
-    // 3. Efecto Volteo 3D en eje X (Efecto persiana cinemática)
     return {
-      hidden: { opacity: 0, y: 180, rotateX: 55, scale: 0.7, rotateY: -10 },
-      visible: { opacity: 1, y: 0, rotateX: 0, scale: 1, rotateY: 0, transition: springConfig }
+      hidden: { opacity: 0, y: 160, rotateX: 45, scale: 0.75 },
+      visible: { opacity: 1, y: 0, rotateX: 0, scale: 1, transition: springConfig }
     };
   } else {
-    // 4. Efecto de caída elástica desde arriba con rotación
     return {
-      hidden: { opacity: 0, y: -180, scale: 1.2, rotateX: -30, rotateY: 10 },
-      visible: { opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0, transition: springConfig }
+      hidden: { opacity: 0, y: -160, scale: 1.15, rotateX: -25 },
+      visible: { opacity: 1, y: 0, scale: 1, rotateX: 0, transition: springConfig }
     };
   }
 };
@@ -145,13 +135,11 @@ export default function App() {
   const theme = THEMES[currentTheme];
   const text = CONTENT[currentLang];
 
-  // Bloqueo de scroll nativo para el modal
   useEffect(() => {
     document.body.style.overflow = activeModalImage ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [activeModalImage]);
 
-  // Cerrar con Escape
   useEffect(() => {
     const handleKeyDown = (e) => { if (e.key === 'Escape') setActiveModalImage(null); };
     window.addEventListener('keydown', handleKeyDown);
@@ -186,70 +174,46 @@ export default function App() {
         </div>
       </header>
 
-   {/* HERO SECTION ANIMADO */}
+      {/* HERO SECTION */}
       <main className="px-6 py-20 md:py-32 max-w-7xl mx-auto">
         <motion.section 
           initial="hidden"
           animate="visible"
-          // El staggerChildren hace que los elementos hijos se animen uno tras otro con un desfase de 0.2 segundos
           variants={{
             hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: { staggerChildren: 0.2, delayChildren: 0.1 }
-            }
+            visible: { opacity: 1, transition: { staggerChildren: 0.15 } }
           }}
           className="mb-24 md:mb-40"
         >
-          {/* 1. Animación para el Nombre Principal con el Gradiente Fluyente */}
           <motion.h1 
             variants={{
               hidden: { opacity: 0, y: 30, scale: 0.95 },
-              visible: { 
-                opacity: 1, 
-                y: 0, 
-                scale: 1,
-                transition: { type: 'spring', stiffness: 50, damping: 15 } 
-              }
+              visible: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 50, damping: 15 } }
             }}
             className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter leading-none bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-flow uppercase"
           >
             MISHEL ESCALERAS
           </motion.h1>
 
-          {/* 2. Animación para el Párrafo Descriptivo */}
           <motion.p 
             variants={{
               hidden: { opacity: 0, y: 20 },
-              visible: { 
-                opacity: 1, 
-                y: 0,
-                transition: { duration: 0.8, ease: 'easeOut' }
-              }
+              visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: 'easeOut' } }
             }}
             className={`text-xl sm:text-2xl md:text-3xl font-light ${theme.textMuted} mt-6 max-w-3xl leading-relaxed`}
           >
             {text.heroDesc}
           </motion.p>
 
-          {/* 3. Animación para las Etiquetas de Estado y Ubicación */}
           <motion.div 
             variants={{
               hidden: { opacity: 0, y: 15 },
-              visible: { 
-                opacity: 1, 
-                y: 0,
-                transition: { duration: 0.5 }
-              }
+              visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
             }}
             className="mt-8 flex flex-wrap gap-3 font-mono text-[10px]"
           >
-            <span className={`px-3 py-1 border ${theme.badge} rounded-full`}>
-              {text.status}
-            </span>
-            <span className={`px-3 py-1 border ${theme.badge} rounded-full`}>
-              QUITO, EC
-            </span>
+            <span className={`px-3 py-1 border ${theme.badge} rounded-full`}>{text.status}</span>
+            <span className={`px-3 py-1 border ${theme.badge} rounded-full`}>QUITO, EC</span>
           </motion.div>
         </motion.section>
 
@@ -273,7 +237,7 @@ export default function App() {
                   onMouseEnter={() => setHoveredProject(project.id)}
                   onMouseLeave={() => setHoveredProject(null)}
                 >
-                  {/* Encabezado del Proyecto */}
+                  {/* Info del Proyecto */}
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start mb-12">
                     <div className={`md:col-span-2 font-mono text-sm ${theme.textMuted} group-hover:${theme.accent} transition-colors`}>
                       {project.id} / {project.year}
@@ -291,38 +255,40 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* CONTENEDOR CON PERSPECTIVA 3D ACTIVADA EN EL SCROLL */}
+                  {/* GRILLA DE IMÁGENES CON PERSPECTIVA CORREGIDA */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mt-8 [perspective:1400px] select-none">
                     {project.images.map((imgUrl, index) => {
                       const scrollVariants = getScrollVariant(index);
                       
                       return (
-                        <motion.div 
-                          key={index} 
-                          initial="hidden"
-                          whileInView="visible"
-                          // AL QUITAR "once: true", las animaciones se ejecutan tanto al bajar como al subir de forma infinita
-                          viewport={{ once: false, amount: 0.15 }} 
-                          variants={scrollVariants}
-                          whileHover={{ scale: 1.03, z: 30, rotateY: index % 2 === 0 ? 4 : -4 }}
-                          onClick={() => setActiveModalImage(imgUrl)}
-                          className={`overflow-hidden rounded-sm ${theme.cardBg} aspect-[4/3] shadow-2xl origin-center cursor-zoom-in relative group/img border ${theme.border}`}
-                          style={{ transformStyle: 'preserve-3d' }}
-                        >
-                          {/* Capa Hover */}
-                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 z-10 flex items-center justify-center">
-                            <span className="text-white font-mono text-xs tracking-widest bg-black/70 px-4 py-2 border border-white/20 rounded-xs">
-                              {currentLang === 'es' ? 'EXPANDIR FOTO' : 'VIEW FULLSCREEN'}
-                            </span>
-                          </div>
+                        /* El div contenedor externo funciona como un ancla estática de tamaño fijo */
+                        <div key={index} className="w-full aspect-[4/3] relative">
+                          <motion.div 
+                            initial="hidden"
+                            whileInView="visible"
+                            /* once: true previene de raíz el parpadeo en bucle cíclico */
+                            viewport={{ once: true, margin: "-10% 0px", amount: 0.15 }} 
+                            variants={scrollVariants}
+                            whileHover={{ scale: 1.025, z: 20, rotateY: index % 2 === 0 ? 3 : -3 }}
+                            onClick={() => setActiveModalImage(imgUrl)}
+                            className={`w-full h-full overflow-hidden rounded-sm ${theme.cardBg} shadow-2xl origin-center cursor-zoom-in relative group/img border ${theme.border}`}
+                            style={{ transformStyle: 'preserve-3d' }}
+                          >
+                            {/* Overlay de expansión */}
+                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 z-10 flex items-center justify-center">
+                              <span className="text-white font-mono text-xs tracking-widest bg-black/70 px-4 py-2 border border-white/20 rounded-xs">
+                                {currentLang === 'es' ? 'EXPANDIR FOTO' : 'VIEW FULLSCREEN'}
+                              </span>
+                            </div>
 
-                          <img 
-                            src={imgUrl} 
-                            alt={`${project.title} - vista ${index + 1}`}
-                            className="w-full h-full object-cover opacity-90 group-hover/img:opacity-100 transition-all duration-500 grayscale-[40%] group-hover/img:grayscale-0"
-                            loading="lazy"
-                          />
-                        </motion.div>
+                            <img 
+                              src={imgUrl} 
+                              alt={`${project.title} - vista ${index + 1}`}
+                              className="w-full h-full object-cover opacity-90 group-hover/img:opacity-100 transition-all duration-500 grayscale-[30%] group-hover/img:grayscale-0"
+                              loading="lazy"
+                            />
+                          </motion.div>
+                        </div>
                       );
                     })}
                   </div>
@@ -332,7 +298,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* ABOUT & CONTACT SECTION */}
+        {/* ABOUT SECTION */}
         <section id="about" className={`mt-32 md:mt-48 border-t ${theme.border} pt-16 grid grid-cols-1 md:grid-cols-12 gap-8`}>
           <div className="md:col-span-4 font-mono text-xs tracking-widest text-gray-500">ABOUT & CAPABILITIES</div>
           <div className="md:col-span-8 space-y-6 text-lg">
@@ -363,7 +329,7 @@ export default function App() {
         </section>
       </main>
 
-      {/* VISUALIZADOR MODAL */}
+      {/* MODAL */}
       <AnimatePresence>
         {activeModalImage && (
           <motion.div
@@ -387,7 +353,7 @@ export default function App() {
             >
               <img
                 src={activeModalImage}
-                alt="Fullscreen view"
+                alt="Fullscreen"
                 className="w-full h-full object-contain max-h-[85vh] shadow-2xl rounded-xs"
               />
             </motion.div>
