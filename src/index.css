@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@keyframes gradient-flow {
+  0% { bg-position: 0% 50%; }
+  50% { bg-position: 100% 50%; }
+  100% { bg-position: 0% 50%; }
+}
+
+.animate-gradient-flow {
+  animation: gradient-flow 4s ease infinite;
+}
